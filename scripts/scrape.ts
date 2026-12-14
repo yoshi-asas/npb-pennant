@@ -13,7 +13,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TEAM_BY_SHORT } from '../src/engine/teams.ts';
-import type { Game, GameStatus } from '../src/engine/types.ts';
+import { SEASON_2026, type Game, type GameStatus } from '../src/engine/types.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -123,6 +123,37 @@ export function parseMonth(html: string, year: number): ParseResult {
 	return { games, skipped };
 }
 
+/**
+ * クライマックスシリーズ・日本シリーズの行を取り除く。
+ *
+ * npb.jp の月別日程（schedule_10_detail.html など）には、公式戦が終わったあとの
+ * ポストシーズンの試合も同じ表に載る。カードは12球団どうしなので parseMonth では
+ * 公式戦と見分けがつかず、そのまま取り込むと試合数が143を超え、
+ * verify-standings で公式順位表と食い違って落ちる（2026-10-10 以降の CI 失敗の原因）。
+ *
+ * 日付順に見ていき、どちらかの球団の消化済み＋予定の試合がすでに totalGames に
+ * 達していたら、その行はポストシーズンとみなして捨てる。中止の行は数えない
+ * （再編成された振替試合のほうを数える）。
+ */
+export function excludePostseason(games: Game[], totalGames: number): Game[] {
+	const sorted = [...games].sort(
+		(a, b) => a.date.localeCompare(b.date) || a.home.localeCompare(b.home)
+	);
+	const counts = new Map<string, number>();
+	const kept: Game[] = [];
+	for (const game of sorted) {
+		const home = counts.get(game.home) ?? 0;
+		const away = counts.get(game.away) ?? 0;
+		if (home >= totalGames || away >= totalGames) continue;
+		kept.push(game);
+		if (game.status !== 'cancelled') {
+			counts.set(game.home, home + 1);
+			counts.set(game.away, away + 1);
+		}
+	}
+	return kept;
+}
+
 /** 既にあるデータを読む。まだ無ければ空で返す */
 async function readExisting(path: string): Promise<Game[]> {
 	try {
@@ -165,9 +196,10 @@ async function main() {
 	// 取得した月ぶんだけを既存データから外し、新しい結果で置き換える。
 	const fetched = new Set(months.map((month) => String(month).padStart(2, '0')));
 	const kept = (await readExisting(outPath)).filter((game) => !fetched.has(game.date.slice(5, 7)));
-	const merged = [...kept, ...all].sort(
-		(a, b) => a.date.localeCompare(b.date) || a.home.localeCompare(b.home)
-	);
+	const combined = [...kept, ...all];
+	const merged = excludePostseason(combined, SEASON_2026.totalGames);
+	const dropped = combined.length - merged.length;
+	if (dropped > 0) console.log(`ポストシーズンとみなして ${dropped}試合を除外した`);
 
 	await mkdir(dirname(outPath), { recursive: true });
 	await writeFile(outPath, JSON.stringify(merged, null, '\t') + '\n', 'utf8');
