@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-10-09T20:27:35.071Z",
+	"generatedAt": "2026-12-17T04:29:07.827Z",
 	"season": 2026,
 	"asOfDate": "2026-10-08",
 	"playedGames": 858,
@@ -54,12 +54,7 @@
 						"median": 79,
 						"p90": 79
 					},
-					"clinchDates": [
-						{
-							"date": "2026-10-10",
-							"probability": 1
-						}
-					]
+					"clinchDates": []
 				},
 				{
 					"teamId": "g",
@@ -96,9 +91,9 @@
 						0
 					],
 					"finalWins": {
-						"p10": 77,
-						"median": 78,
-						"p90": 79
+						"p10": 76,
+						"median": 76,
+						"p90": 76
 					},
 					"clinchDates": []
 				},
@@ -139,8 +134,8 @@
 					],
 					"finalWins": {
 						"p10": 71,
-						"median": 72,
-						"p90": 73
+						"median": 71,
+						"p90": 71
 					},
 					"clinchDates": []
 				},
@@ -321,23 +316,13 @@
 					"c": 0
 				}
 			},
-			"clinchDateDistribution": [
-				{
-					"date": "2026-10-10",
-					"probability": 1,
-					"cumulative": 1
-				}
-			],
-			"clinchDateSummary": {
-				"p10": "2026-10-10",
-				"median": "2026-10-10",
-				"p90": "2026-10-10"
-			},
-			"tiebreakDecidedRate": 0,
-			"remainingFixtures": 3,
+			"clinchDateDistribution": [],
+			"clinchDateSummary": null,
+			"tiebreakDecidedRate": 1,
+			"remainingFixtures": 0,
 			"unscheduledFixtures": 0,
 			"iterations": 20000,
-			"elapsedMs": 114
+			"elapsedMs": 88
 		},
 		"pacific": {
 			"league": "pacific",
@@ -379,12 +364,7 @@
 						"median": 91,
 						"p90": 91
 					},
-					"clinchDates": [
-						{
-							"date": "2026-10-10",
-							"probability": 1
-						}
-					]
+					"clinchDates": []
 				},
 				{
 					"teamId": "l",
@@ -414,16 +394,16 @@
 					"playoffProbability": 1,
 					"rankProbabilities": [
 						0,
-						0.9006,
-						0.0994,
+						1,
+						0,
 						0,
 						0,
 						0
 					],
 					"finalWins": {
-						"p10": 80,
-						"median": 81,
-						"p90": 82
+						"p10": 79,
+						"median": 79,
+						"p90": 79
 					},
 					"clinchDates": []
 				},
@@ -456,16 +436,16 @@
 					"playoffProbability": 1,
 					"rankProbabilities": [
 						0,
-						0.0994,
-						0.9006,
+						0,
+						1,
 						0,
 						0,
 						0
 					],
 					"finalWins": {
 						"p10": 78,
-						"median": 79,
-						"p90": 80
+						"median": 78,
+						"p90": 78
 					},
 					"clinchDates": []
 				},
@@ -646,23 +626,13 @@
 					"l": 0
 				}
 			},
-			"clinchDateDistribution": [
-				{
-					"date": "2026-10-10",
-					"probability": 1,
-					"cumulative": 1
-				}
-			],
-			"clinchDateSummary": {
-				"p10": "2026-10-10",
-				"median": "2026-10-10",
-				"p90": "2026-10-10"
-			},
-			"tiebreakDecidedRate": 0,
-			"remainingFixtures": 3,
+			"clinchDateDistribution": [],
+			"clinchDateSummary": null,
+			"tiebreakDecidedRate": 1,
+			"remainingFixtures": 0,
 			"unscheduledFixtures": 0,
 			"iterations": 20000,
-			"elapsedMs": 92
+			"elapsedMs": 75
 		}
 	}
 }
