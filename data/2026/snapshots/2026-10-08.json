@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-12-18T20:16:45.870Z",
+	"generatedAt": "2026-12-19T19:28:24.073Z",
 	"season": 2026,
 	"asOfDate": "2026-10-08",
 	"playedGames": 858,
@@ -322,7 +322,7 @@
 			"remainingFixtures": 0,
 			"unscheduledFixtures": 0,
 			"iterations": 20000,
-			"elapsedMs": 59
+			"elapsedMs": 49
 		},
 		"pacific": {
 			"league": "pacific",
@@ -632,7 +632,7 @@
 			"remainingFixtures": 0,
 			"unscheduledFixtures": 0,
 			"iterations": 20000,
-			"elapsedMs": 48
+			"elapsedMs": 45
 		}
 	}
 }
