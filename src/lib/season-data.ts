@@ -33,3 +33,16 @@ export const seeds: Record<LeagueId, SeasonSeed> = {
 	central: load('seed-central') as SeasonSeed,
 	pacific: load('seed-pacific') as SeasonSeed
 };
+
+const snapshotFiles = import.meta.glob<Snapshot>('../../data/*/snapshots/*.json', {
+	eager: true,
+	import: 'default'
+});
+
+/**
+ * 当年の日ごとの計算結果すべて（順不同）。優勝確率の推移グラフが読む。
+ * CI が1日1ファイル足すので、ビルドし直せばそのまま推移が伸びる。
+ */
+export const snapshots: Snapshot[] = Object.entries(snapshotFiles)
+	.filter(([path]) => path.startsWith(`../../data/${SEASON_YEAR}/snapshots/`))
+	.map(([, snapshot]) => snapshot);
