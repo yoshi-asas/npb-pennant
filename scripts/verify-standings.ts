@@ -1,7 +1,7 @@
 /**
  * 復元した順位表を NPB 公式（/bis/<year>/stats/std_c.html, std_p.html）と突き合わせる。
  *
- *   npx tsx scripts/verify-standings.ts [year]
+ *   npx tsx scripts/verify-standings.ts [year]   （省略時は src/season.ts の年度）
  *
  * 試合数・勝敗分・対戦相手ごとの成績・交流戦成績まで比較し、1つでもズレたら
  * 終了コード1で落ちる。games.json のパースが壊れていないことの担保。
@@ -11,8 +11,9 @@ import { readFile } from 'node:fs/promises';
 import { buildRecords } from '../src/engine/standings.ts';
 import { TEAMS, TEAM_BY_ID, getTeam } from '../src/engine/teams.ts';
 import type { Game, LeagueId, TeamId, TeamRecord } from '../src/engine/types.ts';
+import { SEASON_YEAR } from '../src/season.ts';
 
-const YEAR = process.argv[2] ?? '2026';
+const YEAR = process.argv[2] ?? String(SEASON_YEAR);
 
 /** 公式順位表の列見出し「対神」などを球団IDに対応づける */
 const COLUMN_TO_TEAM: Record<string, TeamId> = {

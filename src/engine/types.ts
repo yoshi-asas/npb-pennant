@@ -30,7 +30,7 @@ export interface Team {
 	slug: string;
 	/** ブランドカラー */
 	color: string;
-	/** 前年（2025年）最終順位。順位決定の最終タイブレークに使う */
+	/** 前年の最終順位。順位決定の最終タイブレークに使う（値は src/season.ts） */
 	prevRank: number;
 }
 
@@ -89,7 +89,7 @@ export interface WinLoss {
 	losses: number;
 }
 
-/** シーズン全体の構成。年によって変わりうるのでここに集約する */
+/** シーズン全体の構成。年によって変わりうるので、年度ごとの値は src/season.ts に置く */
 export interface SeasonShape {
 	/** 1球団あたりの総試合数 */
 	totalGames: number;
@@ -98,9 +98,3 @@ export interface SeasonShape {
 	/** 交流戦の1カードあたりの試合数 */
 	interLeagueGamesPerPair: number;
 }
-
-export const SEASON_2026: SeasonShape = {
-	totalGames: 143,
-	intraLeagueGamesPerPair: 25,
-	interLeagueGamesPerPair: 3
-};

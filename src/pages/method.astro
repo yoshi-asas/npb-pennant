@@ -1,10 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import { formatPct, percent } from '../lib/format.ts';
-import type { Snapshot } from '../lib/snapshot.ts';
-import raw from '../../data/2026/latest.json';
+import { latest } from '../lib/season-data.ts';
+import { SEASON_YEAR } from '../season.ts';
 
-const latest = raw as unknown as Snapshot;
 const options = latest.strengthOptions;
 ---
 
@@ -243,14 +242,14 @@ const options = latest.strengthOptions;
 				<p>
 					試合結果は
 					<a
-						href="https://npb.jp/games/2026/"
+						href={`https://npb.jp/games/${SEASON_YEAR}/`}
 						rel="noopener noreferrer"
 						target="_blank"
 						class="underline underline-offset-2">NPB オフィシャルサイトの試合日程</a
 					>
 					から1日1回取得しています。順位表・得失点・直接対決成績はすべてこの試合ログから復元しており、
 					<a
-						href="https://npb.jp/bis/2026/stats/"
+						href={`https://npb.jp/bis/${SEASON_YEAR}/stats/`}
 						rel="noopener noreferrer"
 						target="_blank"
 						class="underline underline-offset-2">NPB 公式の順位表</a

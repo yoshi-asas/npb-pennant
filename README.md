@@ -28,11 +28,13 @@ npm run update       # scrape → verify → snapshot
 個別に走らせる場合:
 
 ```bash
-npm run scrape                    # npb.jp から試合結果を取得 → data/2026/games.json
+npm run scrape                    # npb.jp から試合結果を取得 → data/<year>/games.json
 npm run verify                    # 復元した順位表を NPB 公式と機械照合（不一致なら終了コード1）
 npm run snapshot                  # 優勝確率を計算 → latest.json / snapshots/ / seed-*.json
 npm run snapshot -- --iterations 100000
 ```
+
+年度は `src/season.ts` の `SEASON_YEAR` で決まる（各コマンドの `--year` で上書き可）。切り替え手順は docs/SPEC.md §12。
 
 `verify` は試合数・勝敗分・対戦相手ごとの成績・交流戦成績まで NPB 公式順位表と突き合わせる。CI はこれを通らないとデータをコミットしない。
 

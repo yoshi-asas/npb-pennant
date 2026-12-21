@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { getTeam, TEAMS } from '../src/engine/teams.ts';
 import type { Game, TeamId } from '../src/engine/types.ts';
+import { SEASON_YEAR } from '../src/season.ts';
 
-const games = JSON.parse(await readFile('data/2026/games.json', 'utf8')) as Game[];
+const games = JSON.parse(await readFile(`data/${SEASON_YEAR}/games.json`, 'utf8')) as Game[];
 
 const homeGames = new Map<TeamId, number>();
 const awayGames = new Map<TeamId, number>();

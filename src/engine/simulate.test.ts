@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { prepareSeason, simulate, DEFAULT_SIMULATION } from './simulate.ts';
 import { buildRecords } from './standings.ts';
 import { teamsOf } from './teams.ts';
-import { SEASON_2026, type Game, type TeamId } from './types.ts';
+import type { Game, SeasonShape, TeamId } from './types.ts';
+
+/** 人工シーズンの構成。実データの年度設定（src/season.ts）とは切り離しておく */
+const SHAPE: SeasonShape = {
+	totalGames: 143,
+	intraLeagueGamesPerPair: 25,
+	interLeagueGamesPerPair: 3
+};
 
 /**
  * 12球団が完全に互角で、残り試合も対称になる人工シーズンを作る。
@@ -77,7 +84,7 @@ describe('モンテカルロ', () => {
 	const records = buildRecords(games);
 
 	it('同じシードなら完全に再現する', () => {
-		const prepared = prepareSeason(games, records, 'central', SEASON_2026);
+		const prepared = prepareSeason(games, records, 'central', SHAPE);
 		const options = { ...DEFAULT_SIMULATION, iterations: 500, overrides: [] };
 		const first = simulate(prepared, options);
 		const second = simulate(prepared, options);
@@ -87,7 +94,7 @@ describe('モンテカルロ', () => {
 	});
 
 	it('シードが違えば結果も変わる', () => {
-		const prepared = prepareSeason(games, records, 'central', SEASON_2026);
+		const prepared = prepareSeason(games, records, 'central', SHAPE);
 		const a = simulate(prepared, { ...DEFAULT_SIMULATION, iterations: 500, overrides: [] });
 		const b = simulate(prepared, {
 			...DEFAULT_SIMULATION,
@@ -101,7 +108,7 @@ describe('モンテカルロ', () => {
 	});
 
 	it('全球団が互角なら優勝確率はほぼ均等になる', () => {
-		const prepared = prepareSeason(games, records, 'central', SEASON_2026);
+		const prepared = prepareSeason(games, records, 'central', SHAPE);
 		const result = simulate(prepared, {
 			...DEFAULT_SIMULATION,
 			iterations: 6000,
@@ -114,7 +121,7 @@ describe('モンテカルロ', () => {
 	});
 
 	it('優勝確率の合計は 1 になる', () => {
-		const prepared = prepareSeason(games, records, 'pacific', SEASON_2026);
+		const prepared = prepareSeason(games, records, 'pacific', SHAPE);
 		const result = simulate(prepared, {
 			...DEFAULT_SIMULATION,
 			iterations: 2000,
@@ -128,7 +135,7 @@ describe('モンテカルロ', () => {
 	});
 
 	it('全試合の結果を固定すると優勝確率が 0 か 1 になる', () => {
-		const prepared = prepareSeason(games, records, 'central', SEASON_2026);
+		const prepared = prepareSeason(games, records, 'central', SHAPE);
 		const overrides = prepared.fixtures.map((_, index) => ({
 			index,
 			result: 'home' as const
@@ -144,7 +151,7 @@ describe('モンテカルロ', () => {
 	});
 
 	it('決定日の分布の合計は必ず 1 になる（どの試行でも必ずどこかで決まる）', () => {
-		const prepared = prepareSeason(games, records, 'central', SEASON_2026);
+		const prepared = prepareSeason(games, records, 'central', SHAPE);
 		const result = simulate(prepared, {
 			...DEFAULT_SIMULATION,
 			iterations: 2000,

@@ -2,14 +2,15 @@ import { readFile } from 'node:fs/promises';
 import { buildRecords } from '../src/engine/standings.ts';
 import { getTeam } from '../src/engine/teams.ts';
 import { simulateSeason } from '../src/engine/simulate.ts';
-import { SEASON_2026, type Game, type LeagueId } from '../src/engine/types.ts';
+import { SEASON, SEASON_YEAR } from '../src/season.ts';
+import type { Game, LeagueId } from '../src/engine/types.ts';
 
-const year = process.argv[2] ?? '2026';
+const year = process.argv[2] ?? String(SEASON_YEAR);
 const games = JSON.parse(await readFile(`data/${year}/games.json`, 'utf8')) as Game[];
 const records = buildRecords(games);
 
 for (const league of ['central', 'pacific'] as LeagueId[]) {
-	const { prepared, result } = simulateSeason(games, records, league, SEASON_2026);
+	const { prepared, result } = simulateSeason(games, records, league, SEASON);
 
 	console.log(`\n=== ${league} ===`);
 	console.log(

@@ -2,15 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import { getTeam, LEAGUE_NAMES, TEAMS } from '../../engine/teams.ts';
 import { formatPct, gamesBehindLabel, percent, shortDate } from '../../lib/format.ts';
-import type { Snapshot } from '../../lib/snapshot.ts';
 import { url } from '../../lib/url.ts';
-import raw from '../../../data/2026/latest.json';
+import { latest } from '../../lib/season-data.ts';
+import { SEASON_YEAR } from '../../season.ts';
 
 export function getStaticPaths() {
 	return TEAMS.map((team) => ({ params: { slug: team.slug } }));
 }
 
-const latest = raw as unknown as Snapshot;
 const team = TEAMS.find((t) => t.slug === Astro.params.slug)!;
 const snapshot = latest.leagues[team.league];
 const me = snapshot.standings.find((row) => row.teamId === team.id)!;
@@ -30,7 +29,7 @@ const situation = !me.alive
 ---
 
 <Base
-	title={`${team.name} 優勝確率 2026`}
+	title={`${team.name} 優勝確率 ${SEASON_YEAR}`}
 	description={`${team.name}の優勝確率は${percent(me.championProbability)}、CS進出確率は${percent(me.playoffProbability)}。残り${me.remaining}試合。`}
 >
 	<div class="flex items-center gap-3">
