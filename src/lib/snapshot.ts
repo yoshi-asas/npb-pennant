@@ -77,3 +77,25 @@ export interface Snapshot {
 	};
 	leagues: Record<LeagueId, LeagueSnapshot>;
 }
+
+/**
+ * 実行のたびに変わるだけで中身とは関係ない値（計算した時刻・所要時間）を除いて、
+ * 2つの計算結果が同じかどうかを判定する。
+ *
+ * 乱数はシード固定なので、試合データが同じなら他の値は完全に一致する。
+ * 一致すれば書き出しを省き、オフシーズンに時刻だけが変わった
+ * 「データ更新」コミットが毎晩積まれるのを防ぐ。
+ */
+export function sameSnapshotContent(a: Snapshot, b: Snapshot): boolean {
+	return JSON.stringify(stripVolatile(a)) === JSON.stringify(stripVolatile(b));
+}
+
+function stripVolatile(snapshot: Snapshot): unknown {
+	const { generatedAt: _generatedAt, leagues, ...rest } = snapshot;
+	const stripped: Record<string, unknown> = {};
+	for (const [league, value] of Object.entries(leagues)) {
+		const { elapsedMs: _elapsedMs, ...leagueRest } = value;
+		stripped[league] = leagueRest;
+	}
+	return { ...rest, leagues: stripped };
+}
