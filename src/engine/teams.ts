@@ -1,10 +1,9 @@
+import { PREV_RANK } from '../season.ts';
 import type { LeagueId, Team, TeamId } from './types.ts';
 
 /**
  * 12球団のマスタ。
- * prevRank は2025年の最終順位（NPB公式 年度別成績より）。
- *   セ: 阪神 / DeNA / 巨人 / 中日 / 広島 / ヤクルト
- *   パ: ソフトバンク / 日本ハム / オリックス / 楽天 / 西武 / ロッテ
+ * prevRank（前年最終順位）は年度で変わるので src/season.ts から引く。
  */
 export const TEAMS: readonly Team[] = [
 	{
@@ -14,7 +13,7 @@ export const TEAMS: readonly Team[] = [
 		short: '阪神',
 		slug: 'tigers',
 		color: '#f2c200',
-		prevRank: 1
+		prevRank: PREV_RANK.t
 	},
 	{
 		id: 'db',
@@ -23,7 +22,7 @@ export const TEAMS: readonly Team[] = [
 		short: 'DeNA',
 		slug: 'baystars',
 		color: '#0091e1',
-		prevRank: 2
+		prevRank: PREV_RANK.db
 	},
 	{
 		id: 'g',
@@ -32,7 +31,7 @@ export const TEAMS: readonly Team[] = [
 		short: '巨人',
 		slug: 'giants',
 		color: '#f97709',
-		prevRank: 3
+		prevRank: PREV_RANK.g
 	},
 	{
 		id: 'd',
@@ -41,7 +40,7 @@ export const TEAMS: readonly Team[] = [
 		short: '中日',
 		slug: 'dragons',
 		color: '#002569',
-		prevRank: 4
+		prevRank: PREV_RANK.d
 	},
 	{
 		id: 'c',
@@ -50,7 +49,7 @@ export const TEAMS: readonly Team[] = [
 		short: '広島',
 		slug: 'carp',
 		color: '#e60012',
-		prevRank: 5
+		prevRank: PREV_RANK.c
 	},
 	{
 		id: 's',
@@ -59,7 +58,7 @@ export const TEAMS: readonly Team[] = [
 		short: 'ヤクルト',
 		slug: 'swallows',
 		color: '#00913a',
-		prevRank: 6
+		prevRank: PREV_RANK.s
 	},
 	{
 		id: 'h',
@@ -68,7 +67,7 @@ export const TEAMS: readonly Team[] = [
 		short: 'ソフトバンク',
 		slug: 'hawks',
 		color: '#f5c400',
-		prevRank: 1
+		prevRank: PREV_RANK.h
 	},
 	{
 		id: 'f',
@@ -77,7 +76,7 @@ export const TEAMS: readonly Team[] = [
 		short: '日本ハム',
 		slug: 'fighters',
 		color: '#005bac',
-		prevRank: 2
+		prevRank: PREV_RANK.f
 	},
 	{
 		id: 'b',
@@ -86,7 +85,7 @@ export const TEAMS: readonly Team[] = [
 		short: 'オリックス',
 		slug: 'buffaloes',
 		color: '#9e7c42',
-		prevRank: 3
+		prevRank: PREV_RANK.b
 	},
 	{
 		id: 'e',
@@ -95,7 +94,7 @@ export const TEAMS: readonly Team[] = [
 		short: '楽天',
 		slug: 'eagles',
 		color: '#860010',
-		prevRank: 4
+		prevRank: PREV_RANK.e
 	},
 	{
 		id: 'l',
@@ -104,7 +103,7 @@ export const TEAMS: readonly Team[] = [
 		short: '西武',
 		slug: 'lions',
 		color: '#102961',
-		prevRank: 5
+		prevRank: PREV_RANK.l
 	},
 	{
 		id: 'm',
@@ -113,7 +112,7 @@ export const TEAMS: readonly Team[] = [
 		short: 'ロッテ',
 		slug: 'marines',
 		color: '#231815',
-		prevRank: 6
+		prevRank: PREV_RANK.m
 	}
 ];
 

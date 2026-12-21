@@ -9,6 +9,8 @@
  *
  *   npm run snapshot
  *   npm run snapshot -- --year 2026 --iterations 50000
+ *
+ * --year を省くと src/season.ts の SEASON_YEAR を使う。
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
@@ -21,7 +23,8 @@ import { buildRecords, gamesBehind, remainingHeadToHead } from '../src/engine/st
 import { DEFAULT_SIMULATION, prepareSeason, simulate, toSeed } from '../src/engine/simulate.ts';
 import { DEFAULT_STRENGTH, pythagoreanPct, seasonContext } from '../src/engine/strength.ts';
 import { teamsOf } from '../src/engine/teams.ts';
-import { SEASON_2026, type Game, type LeagueId, type TeamId } from '../src/engine/types.ts';
+import { SEASON, SEASON_YEAR } from '../src/season.ts';
+import type { Game, LeagueId, TeamId } from '../src/engine/types.ts';
 import {
 	sameSnapshotContent,
 	type ClinchDatePoint,
@@ -37,7 +40,7 @@ function argValue(flag: string): string | undefined {
 	return index >= 0 ? process.argv[index + 1] : undefined;
 }
 
-const YEAR = Number(argValue('--year') ?? 2026);
+const YEAR = Number(argValue('--year') ?? SEASON_YEAR);
 const ITERATIONS = Number(argValue('--iterations') ?? DEFAULT_SIMULATION.iterations);
 
 function quantileDate(points: ClinchDatePoint[], q: number): string | null {
@@ -62,7 +65,7 @@ async function main() {
 	const seeds: { league: LeagueId; json: string }[] = [];
 
 	for (const league of ['central', 'pacific'] as LeagueId[]) {
-		const state = buildLeagueState(records, league, SEASON_2026);
+		const state = buildLeagueState(records, league, SEASON);
 		const ranked = rankTeams(
 			teamsOf(league).map((t) => records.get(t.id)!),
 			league
@@ -71,7 +74,7 @@ async function main() {
 		const magics = new Map(leagueMagic(state).map((m) => [m.teamId, m]));
 		const outlooks = new Map(leagueOutlook(state).map((o) => [o.teamId, o]));
 
-		const prepared = prepareSeason(games, records, league, SEASON_2026, DEFAULT_STRENGTH);
+		const prepared = prepareSeason(games, records, league, SEASON, DEFAULT_STRENGTH);
 		const result = simulate(prepared, {
 			...DEFAULT_SIMULATION,
 			iterations: ITERATIONS,
@@ -95,7 +98,7 @@ async function main() {
 				draws: record.draws,
 				pct: winPct(record),
 				gamesBehind: index === 0 ? 0 : gamesBehind(leader, record),
-				remaining: SEASON_2026.totalGames - record.games,
+				remaining: SEASON.totalGames - record.games,
 				runsScored: record.runsScored,
 				runsAllowed: record.runsAllowed,
 				strength: prepared.strengths[strengthIndex]!,
@@ -132,7 +135,7 @@ async function main() {
 			distribution.push({ date, probability, cumulative });
 		}
 
-		const matrix = remainingHeadToHead(records, league, SEASON_2026);
+		const matrix = remainingHeadToHead(records, league, SEASON);
 		const remainingHeadToHeadPlain: Record<string, Record<string, number>> = {};
 		for (const [teamId, row] of matrix) {
 			remainingHeadToHeadPlain[teamId] = Object.fromEntries(row) as Record<TeamId, number>;

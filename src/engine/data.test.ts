@@ -3,14 +3,32 @@ import { describe, expect, it } from 'vitest';
 import { rankTeams } from './compare.ts';
 import { buildRecords, remainingHeadToHead } from './standings.ts';
 import { getTeam, teamsOf, TEAMS } from './teams.ts';
-import { SEASON_2026, type Game, type LeagueId } from './types.ts';
+import { SEASON, SEASON_YEAR } from '../season.ts';
+import type { Game, LeagueId } from './types.ts';
 
 /**
  * コミットされている games.json 自体の整合性チェック。
  * ネットワークを使わないので CI でも毎回走る（公式との照合は scripts/verify-standings.ts）。
  */
-const games = JSON.parse(readFileSync('data/2026/games.json', 'utf8')) as Game[];
+const games = JSON.parse(readFileSync(`data/${SEASON_YEAR}/games.json`, 'utf8')) as Game[];
 const records = buildRecords(games);
+
+/** 1球団あたりの交流戦の試合数（6球団 × 1カード） */
+const INTERLEAGUE_GAMES = SEASON.interLeagueGamesPerPair * 6;
+
+/** 交流戦の未消化試合が日程に残っておらず、1試合以上消化済み */
+const interleagueOver =
+	games.some((g) => g.status === 'final' && isInterleague(g)) &&
+	!games.some((g) => g.status === 'scheduled' && isInterleague(g));
+
+function isInterleague(game: Game): boolean {
+	return getTeam(game.home).league !== getTeam(game.away).league;
+}
+
+function interleaguePlayed(teamId: Game['home']): number {
+	const record = records.get(teamId)!;
+	return record.games - (record.leagueWins + record.leagueLosses + record.leagueDraws);
+}
 
 describe('games.json の整合性', () => {
 	it('全試合が12球団のいずれかで、日付が YYYY-MM-DD 形式', () => {
@@ -35,10 +53,10 @@ describe('games.json の整合性', () => {
 		}
 	});
 
-	it('どの球団も143試合を超えていない', () => {
+	it('どの球団も総試合数を超えていない', () => {
 		for (const team of TEAMS) {
 			const record = records.get(team.id)!;
-			expect(record.games, team.short).toBeLessThanOrEqual(SEASON_2026.totalGames);
+			expect(record.games, team.short).toBeLessThanOrEqual(SEASON.totalGames);
 			expect(record.games).toBe(record.wins + record.losses + record.draws);
 		}
 	});
@@ -59,7 +77,7 @@ describe('games.json の整合性', () => {
 
 	it('同一リーグの対戦は25試合を超えず、残り試合数と辻褄が合う', () => {
 		for (const league of ['central', 'pacific'] as LeagueId[]) {
-			const matrix = remainingHeadToHead(records, league, SEASON_2026);
+			const matrix = remainingHeadToHead(records, league, SEASON);
 			for (const team of teamsOf(league)) {
 				const record = records.get(team.id)!;
 				for (const opponent of teamsOf(league)) {
@@ -67,15 +85,16 @@ describe('games.json の整合性', () => {
 					const h2h = record.h2h[opponent.id];
 					const played = h2h ? h2h.wins + h2h.losses + h2h.draws : 0;
 					expect(played, `${team.short} 対 ${opponent.short}`).toBeLessThanOrEqual(
-						SEASON_2026.intraLeagueGamesPerPair
+						SEASON.intraLeagueGamesPerPair
 					);
 				}
-				// 交流戦は終了しているので、残り試合は全て同一リーグ内のはず
+				// 残り試合 = 同一リーグの残り + 交流戦の残り。交流戦が終わっていれば後者は0
 				const remainingIntra = [...(matrix.get(team.id)?.values() ?? [])].reduce(
 					(a, b) => a + b,
 					0
 				);
-				expect(remainingIntra, team.short).toBe(SEASON_2026.totalGames - record.games);
+				const remainingInter = INTERLEAGUE_GAMES - interleaguePlayed(team.id);
+				expect(remainingIntra, team.short).toBe(SEASON.totalGames - record.games - remainingInter);
 			}
 		}
 	});
@@ -84,11 +103,13 @@ describe('games.json の整合性', () => {
 		for (const team of TEAMS) {
 			const record = records.get(team.id)!;
 			expect(record.leagueWins).toBeLessThanOrEqual(record.wins);
-			const interleagueGames =
-				record.games - (record.leagueWins + record.leagueLosses + record.leagueDraws);
-			expect(interleagueGames, team.short).toBe(
-				SEASON_2026.interLeagueGamesPerPair * 6 // 交流戦18試合（終了済み）
-			);
+			// 交流戦の日程が全部消化されたあとは、ちょうど18試合になっているはず。
+			// それまで（開幕〜6月）は上限だけを見る
+			if (interleagueOver) {
+				expect(interleaguePlayed(team.id), team.short).toBe(INTERLEAGUE_GAMES);
+			} else {
+				expect(interleaguePlayed(team.id), team.short).toBeLessThanOrEqual(INTERLEAGUE_GAMES);
+			}
 		}
 	});
 

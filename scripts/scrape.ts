@@ -1,7 +1,7 @@
 /**
  * npb.jp の月別日程ページから全試合を取得して data/<year>/games.json に書き出す。
  *
- *   npm run scrape              -- 当年・全月を取得
+ *   npm run scrape              -- src/season.ts の年度・全月を取得
  *   npm run scrape -- --year 2025
  *   npm run scrape -- --months 08,09
  *
@@ -13,7 +13,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TEAM_BY_SHORT } from '../src/engine/teams.ts';
-import { SEASON_2026, type Game, type GameStatus } from '../src/engine/types.ts';
+import { SEASON, SEASON_YEAR } from '../src/season.ts';
+import type { Game, GameStatus } from '../src/engine/types.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -29,7 +30,7 @@ interface Args {
 }
 
 function parseArgs(argv: string[]): Args {
-	const year = Number(valueOf(argv, '--year') ?? new Date().getFullYear());
+	const year = Number(valueOf(argv, '--year') ?? SEASON_YEAR);
 	const monthsArg = valueOf(argv, '--months');
 	const months = monthsArg ? monthsArg.split(',').map((m) => Number(m.trim())) : DEFAULT_MONTHS;
 	if (!Number.isInteger(year)) throw new Error(`--year が不正: ${year}`);
@@ -197,7 +198,7 @@ async function main() {
 	const fetched = new Set(months.map((month) => String(month).padStart(2, '0')));
 	const kept = (await readExisting(outPath)).filter((game) => !fetched.has(game.date.slice(5, 7)));
 	const combined = [...kept, ...all];
-	const merged = excludePostseason(combined, SEASON_2026.totalGames);
+	const merged = excludePostseason(combined, SEASON.totalGames);
 	const dropped = combined.length - merged.length;
 	if (dropped > 0) console.log(`ポストシーズンとみなして ${dropped}試合を除外した`);
 
