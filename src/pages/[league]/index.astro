@@ -3,9 +3,12 @@ import Base from '../../layouts/Base.astro';
 import StandingsTable from '../../components/StandingsTable.astro';
 import ClinchHistogram from '../../components/ClinchHistogram.astro';
 import RankDistribution from '../../components/RankDistribution.astro';
+import ProbabilityTrend from '../../components/ProbabilityTrend.astro';
 import { getTeam, LEAGUE_NAMES, teamsOf } from '../../engine/teams.ts';
 import { formatPct, percent, shortDate } from '../../lib/format.ts';
 import type { Snapshot } from '../../lib/snapshot.ts';
+import { SNAPSHOTS_2026 } from '../../lib/snapshots.ts';
+import { buildTrend } from '../../lib/trend.ts';
 import raw from '../../../data/2026/latest.json';
 
 export function getStaticPaths() {
@@ -18,6 +21,7 @@ const snapshot = latest.leagues[leagueId];
 const names = LEAGUE_NAMES[leagueId];
 const teams = teamsOf(leagueId);
 const leader = snapshot.standings[0]!;
+const trend = buildTrend(SNAPSHOTS_2026, leagueId);
 
 const tiebreakRules =
 	leagueId === 'central'
@@ -47,6 +51,10 @@ const tiebreakRules =
 
 	<section class="mt-6">
 		<StandingsTable standings={snapshot.standings} />
+	</section>
+
+	<section class="mt-8">
+		<ProbabilityTrend trend={trend} />
 	</section>
 
 	<section class="mt-8">
