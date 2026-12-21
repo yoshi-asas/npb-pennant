@@ -1,14 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Simulator from '../components/Simulator.svelte';
-import type { SeasonSeed } from '../engine/simulate.ts';
-import central from '../../data/2026/seed-central.json';
-import pacific from '../../data/2026/seed-pacific.json';
-
-const seeds = {
-	central: central as unknown as SeasonSeed,
-	pacific: pacific as unknown as SeasonSeed
-};
+import { seeds } from '../lib/season-data.ts';
 ---
 
 <Base

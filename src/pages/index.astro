@@ -3,16 +3,15 @@ import Base from '../layouts/Base.astro';
 import StandingsTable from '../components/StandingsTable.astro';
 import { getTeam, LEAGUE_NAMES } from '../engine/teams.ts';
 import { mediumDate, percent, shortDate } from '../lib/format.ts';
-import type { Snapshot } from '../lib/snapshot.ts';
 import { url } from '../lib/url.ts';
-import raw from '../../data/2026/latest.json';
+import { latest } from '../lib/season-data.ts';
+import { SEASON_YEAR } from '../season.ts';
 
-const latest = raw as unknown as Snapshot;
 const leagues = (['central', 'pacific'] as const).map((id) => latest.leagues[id]);
 ---
 
 <Base
-	title="プロ野球 優勝確率・優勝決定日予測 2026"
+	title={`プロ野球 優勝確率・優勝決定日予測 ${SEASON_YEAR}`}
 	description="NPB セ・パ両リーグの優勝確率とマジックナンバー、そして『優勝がいつ決まるか』の確率分布を毎日計算しています。"
 >
 	<section class="mb-10">

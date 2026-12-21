@@ -17,8 +17,8 @@ concurrency:
   group: daily-update
   cancel-in-progress: false
 
-env:
-  SEASON: '2026'
+# 年度は src/season.ts の SEASON_YEAR で決まる。scrape / verify / snapshot は
+# 引数を省くとその年度を使うので、ここでは年度を持たない。
 
 jobs:
   update:
@@ -43,23 +43,23 @@ jobs:
       # push で走ったときはスクレイプせず、コミット済みのデータでビルドだけする
       - name: NPB から試合結果を取得
         if: github.event_name != 'push'
-        run: npm run scrape -- --year "$SEASON"
+        run: npm run scrape
 
       # 復元した順位表が NPB 公式と1件でも食い違ったらここで落ちる。
       # 壊れたデータで上書きするより、前日の結果を出し続けるほうが害が小さい。
       - name: NPB 公式順位表と照合
         if: github.event_name != 'push'
-        run: npx tsx scripts/verify-standings.ts "$SEASON"
+        run: npm run verify
 
       - name: 優勝確率を計算
-        run: npm run snapshot -- --year "$SEASON"
+        run: npm run snapshot
 
       - name: データの更新をコミット
         if: github.event_name != 'push'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "data/$SEASON"
+          git add data
           if git diff --cached --quiet; then
             echo "更新なし"
           else

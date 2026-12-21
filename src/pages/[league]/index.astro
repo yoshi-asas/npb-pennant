@@ -5,14 +5,13 @@ import ClinchHistogram from '../../components/ClinchHistogram.astro';
 import RankDistribution from '../../components/RankDistribution.astro';
 import { getTeam, LEAGUE_NAMES, teamsOf } from '../../engine/teams.ts';
 import { formatPct, percent, shortDate } from '../../lib/format.ts';
-import type { Snapshot } from '../../lib/snapshot.ts';
-import raw from '../../../data/2026/latest.json';
+import { latest } from '../../lib/season-data.ts';
+import { SEASON_YEAR } from '../../season.ts';
 
 export function getStaticPaths() {
 	return [{ params: { league: 'central' } }, { params: { league: 'pacific' } }];
 }
 
-const latest = raw as unknown as Snapshot;
 const leagueId = Astro.params.league as 'central' | 'pacific';
 const snapshot = latest.leagues[leagueId];
 const names = LEAGUE_NAMES[leagueId];
@@ -26,7 +25,7 @@ const tiebreakRules =
 ---
 
 <Base
-	title={`${names.short} 優勝確率・優勝決定日予測 2026`}
+	title={`${names.short} 優勝確率・優勝決定日予測 ${SEASON_YEAR}`}
 	description={`${names.full}の優勝確率、マジックナンバー、優勝が決まる日の確率分布。${leader.teamId}の優勝確率は${percent(leader.championProbability)}。`}
 >
 	<h1 class="text-2xl font-bold tracking-tight">{names.full}</h1>
