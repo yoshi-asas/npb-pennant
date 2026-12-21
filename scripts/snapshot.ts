@@ -4,11 +4,13 @@
  *   data/<year>/snapshots/<asOfDate>.json  （その日の記録。後から書き換えない）
  * に書き出す。
  *
+ * その日の記録が既にあり、計算時刻と所要時間以外が一致するなら何も書き出さない。
+ * オフシーズンや試合のない日に時刻だけ変わったファイルを作らないため。
+ *
  *   npm run snapshot
  *   npm run snapshot -- --year 2026 --iterations 50000
  */
-import { mkdir, writeFile } from 'node:fs/promises';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rankTeams, winPct } from '../src/engine/compare.ts';
@@ -20,11 +22,12 @@ import { DEFAULT_SIMULATION, prepareSeason, simulate, toSeed } from '../src/engi
 import { DEFAULT_STRENGTH, pythagoreanPct, seasonContext } from '../src/engine/strength.ts';
 import { teamsOf } from '../src/engine/teams.ts';
 import { SEASON_2026, type Game, type LeagueId, type TeamId } from '../src/engine/types.ts';
-import type {
-	ClinchDatePoint,
-	LeagueSnapshot,
-	Snapshot,
-	TeamSnapshot
+import {
+	sameSnapshotContent,
+	type ClinchDatePoint,
+	type LeagueSnapshot,
+	type Snapshot,
+	type TeamSnapshot
 } from '../src/lib/snapshot.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -169,6 +172,14 @@ async function main() {
 	const json = JSON.stringify(snapshot, null, '\t') + '\n';
 	const latestPath = resolve(ROOT, 'data', String(YEAR), 'latest.json');
 	const historyPath = resolve(ROOT, 'data', String(YEAR), 'snapshots', `${asOfDate}.json`);
+
+	// 同じ日の記録と中身が同じなら、確定済みの記録も latest.json も触らない。
+	// 同じ日付でも試合が増えていれば（取り込みが翌日にずれた場合など）中身が違うので書き直す
+	const existing = await readSnapshot(historyPath);
+	if (existing && sameSnapshotContent(existing, snapshot)) {
+		console.log(`${asOfDate} 時点の計算結果に変化なし。書き出しを省いた`);
+		return;
+	}
 	await mkdir(dirname(historyPath), { recursive: true });
 	await writeFile(latestPath, json, 'utf8');
 	await writeFile(historyPath, json, 'utf8');
@@ -189,6 +200,15 @@ async function main() {
 				` / 決定日中央値 ${snapshotLeague.clinchDateSummary?.median ?? '-'}` +
 				` (${snapshotLeague.iterations}試行 ${snapshotLeague.elapsedMs}ms)`
 		);
+	}
+}
+
+async function readSnapshot(path: string): Promise<Snapshot | null> {
+	try {
+		return JSON.parse(await readFile(path, 'utf8')) as Snapshot;
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+		throw error;
 	}
 }
 

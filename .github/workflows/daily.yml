@@ -12,6 +12,8 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  # 失敗を Issue で知らせるため
+  issues: write
 
 concurrency:
   group: daily-update
@@ -51,6 +53,8 @@ jobs:
         if: github.event_name != 'push'
         run: npx tsx scripts/verify-standings.ts "$SEASON"
 
+      # 前回と中身が同じ（オフシーズンや試合のない日）なら何も書き出さないので、
+      # 次のコミットステップは「更新なし」で抜ける
       - name: 優勝確率を計算
         run: npm run snapshot -- --year "$SEASON"
 
@@ -89,3 +93,35 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # 2026年10月〜12月に毎晩の実行が2か月落ち続けて誰も気づかなかったので、
+  # 失敗したら Issue を立てる（リポジトリの所有者にメールが届く）。
+  # 既に開いていればコメントを足し、次に成功したら閉じる。
+  report:
+    needs: [update, deploy]
+    if: always() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: 毎晩の自動更新が失敗している
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+    steps:
+      - name: 結果を Issue に反映
+        run: |
+          today=$(date -u -d '+9 hours' '+%Y-%m-%d')
+          number=$(gh issue list --state open --author 'app/github-actions' --limit 100 \
+            --json number,title --jq ".[] | select(.title == \"$TITLE\") | .number" | head -n 1)
+          if [ "$FAILED" = 'true' ]; then
+            body="$today の実行が失敗した: $RUN_URL"
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --body "$body"
+            else
+              gh issue create --title "$TITLE" --body "$body
+
+          直るまでサイトは前回成功した時点のデータを出し続ける。成功すればこの Issue は自動で閉じる。"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "$today の実行で復旧した: $RUN_URL"
+          fi
